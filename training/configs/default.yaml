@@ -1,0 +1,121 @@
+# ============================================
+# Polaris NIDS — Training Configuration
+# ============================================
+
+# Dataset
+dataset:
+  name: "NSL-KDD"
+  train_path: "../data/raw/KDDTrain+.csv"
+  test_path: "../data/raw/KDDTest+.csv"
+  # 41 features + 1 label + 1 difficulty
+  num_features: 41
+
+# Attack category mapping (NSL-KDD specific)
+# Maps fine-grained labels → 5 categories
+attack_mapping:
+  normal:
+    - "normal"
+  dos:
+    - "back"
+    - "land"
+    - "neptune"
+    - "pod"
+    - "smurf"
+    - "teardrop"
+    - "apache2"
+    - "udpstorm"
+    - "processtable"
+    - "worm"
+    - "mailbomb"
+  probe:
+    - "satan"
+    - "ipsweep"
+    - "nmap"
+    - "portsweep"
+    - "mscan"
+    - "saint"
+  r2l:
+    - "guess_passwd"
+    - "ftp_write"
+    - "imap"
+    - "phf"
+    - "multihop"
+    - "warezmaster"
+    - "warezclient"
+    - "spy"
+    - "xlock"
+    - "xsnoop"
+    - "snmpguess"
+    - "snmpgetattack"
+    - "httptunnel"
+    - "sendmail"
+    - "named"
+  u2r:
+    - "buffer_overflow"
+    - "loadmodule"
+    - "rootkit"
+    - "perl"
+    - "sqlattack"
+    - "xterm"
+    - "ps"
+
+# Preprocessing
+preprocessing:
+  categorical_features:
+    - "protocol_type"
+    - "service"
+    - "flag"
+  scaler: "StandardScaler"
+  # Columns to drop (if any)
+  drop_columns:
+    - "difficulty_level"
+
+# Random Forest Hyperparameters
+random_forest:
+  n_estimators: 100
+  max_depth: null  # No max depth limit
+  min_samples_split: 2
+  min_samples_leaf: 1
+  max_features: "sqrt"
+  random_state: 42
+  n_jobs: -1  # Use all CPU cores
+  class_weight: "balanced"
+
+# Autoencoder Hyperparameters
+autoencoder:
+  encoding_dims: [64, 32, 16]  # Encoder layer sizes
+  decoding_dims: [32, 64]      # Decoder layer sizes (before output)
+  activation: "relu"
+  output_activation: "sigmoid"
+  optimizer: "adam"
+  loss: "mse"
+  epochs: 50
+  batch_size: 256
+  validation_split: 0.1
+  early_stopping:
+    patience: 5
+    restore_best_weights: true
+  # Anomaly threshold: percentile of normal traffic reconstruction error
+  threshold_percentile: 95
+
+# Evaluation
+evaluation:
+  metrics:
+    - "accuracy"
+    - "precision"
+    - "recall"
+    - "f1_score"
+    - "confusion_matrix"
+    - "roc_auc"
+    - "detection_rate"
+    - "false_alarm_rate"
+  output_dir: "../training/artifacts"
+
+# Model Export
+export:
+  model_dir: "../models"
+  rf_model_name: "rf_model_v1.joblib"
+  ae_model_name: "autoencoder_v1.h5"
+  scaler_name: "scaler_v1.joblib"
+  label_encoder_name: "label_encoder_v1.joblib"
+  ae_threshold_name: "ae_threshold_v1.json"

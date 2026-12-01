@@ -1,0 +1,35 @@
+# ============================================
+# Polaris NIDS — Docker Compose (Development)
+# Override for local dev with hot-reload
+# Usage: docker-compose -f docker-compose.yml -f docker-compose.dev.yml up
+# ============================================
+
+version: '3.8'
+
+services:
+  ml-service:
+    build: ./ml-service
+    volumes:
+      - ./ml-service/app:/app/app
+      - ./models:/app/models:ro
+    environment:
+      - ML_SERVICE_DEBUG=true
+    command: ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--reload"]
+
+  backend:
+    build: ./backend
+    volumes:
+      - ./backend/src:/app/src
+    environment:
+      - NODE_ENV=development
+    command: ["npx", "nodemon", "src/index.js"]
+
+  frontend:
+    build:
+      context: ./frontend
+      target: build
+    ports:
+      - "5173:5173"
+    volumes:
+      - ./frontend/src:/app/src
+    command: ["npx", "vite", "--host", "0.0.0.0"]

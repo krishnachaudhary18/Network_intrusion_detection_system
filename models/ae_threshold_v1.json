@@ -1,0 +1,5 @@
+{
+  "threshold": 0.44852992533900266,
+  "percentile": 95,
+  "description": "RMSE threshold for anomaly detection. Samples with RMSE > threshold are flagged as anomalies."
+}
