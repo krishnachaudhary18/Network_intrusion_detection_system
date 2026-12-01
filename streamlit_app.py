@@ -116,19 +116,30 @@ with tab_single:
             record["protocol_type"] = st.selectbox(
                 "protocol_type", ["tcp", "udp", "icmp"],
                 index=["tcp", "udp", "icmp"].index(defaults["protocol_type"]),
+                key=f"f_{preset}_protocol_type",
             )
-            record["service"] = st.text_input("service", value=defaults["service"])
-            record["flag"] = st.text_input("flag", value=defaults["flag"])
+            record["service"] = st.text_input(
+                "service", value=defaults["service"], key=f"f_{preset}_service"
+            )
+            record["flag"] = st.text_input(
+                "flag", value=defaults["flag"], key=f"f_{preset}_flag"
+            )
             for col in ["duration", "src_bytes", "dst_bytes", "logged_in", "count", "srv_count"]:
-                record[col] = st.number_input(col, value=float(defaults[col]), step=1.0)
+                record[col] = st.number_input(
+                    col, value=float(defaults[col]), step=1.0, key=f"f_{preset}_{col}"
+                )
         remaining = [c for c in FEATURE_COLUMNS if c not in record]
         mid = len(remaining) // 2
         with c2:
             for col in remaining[:mid]:
-                record[col] = st.number_input(col, value=float(defaults[col]), step=0.01, key=f"f_{col}")
+                record[col] = st.number_input(
+                    col, value=float(defaults[col]), step=0.01, key=f"f_{preset}_{col}"
+                )
         with c3:
             for col in remaining[mid:]:
-                record[col] = st.number_input(col, value=float(defaults[col]), step=0.01, key=f"f_{col}")
+                record[col] = st.number_input(
+                    col, value=float(defaults[col]), step=0.01, key=f"f_{preset}_{col}"
+                )
 
         submitted = st.form_submit_button("Run Dual-Model Detection", type="primary")
 
